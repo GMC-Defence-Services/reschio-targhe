@@ -1,0 +1,10 @@
+# File riservati e sorgenti dati (MAI su Git)
+input/
+log_aggiornamenti/
+operatori.json
+*.xlsx
+*.xls
+*.csv
+.DS_Store
+__pycache__/
+legacy_dashboard.html

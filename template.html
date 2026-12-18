@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14181f" />
+  <title>Controllo Targhe — Castello di Reschio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0f1318;
+      --surface: #181e26;
+      --surface-2: #222a35;
+      --border: #303b4a;
+      --text: #f1f5f9;
+      --muted: #9aa7b8;
+      --accent: #d4af37;
+      --green-bg: #123322;
+      --green-bd: #22c55e;
+      --green-tx: #86efac;
+      --amber-bg: #38270c;
+      --amber-bd: #f59e0b;
+      --amber-tx: #fcd34d;
+      --red-bg: #3a1216;
+      --red-bd: #ef4444;
+      --red-tx: #fca5a5;
+    }
+    [data-theme="light"] {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --border: #d0d7de;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #9a7416;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #14532d;
+      --amber-bg: #fef3c7;
+      --amber-bd: #d97706;
+      --amber-tx: #78350f;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #7f1d1d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 1.15rem; letter-spacing: 0.02em; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    input.search-input {
+      text-transform: uppercase;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .plate-ue {
+      display: inline-flex;
+      align-items: stretch;
+      border: 2px solid #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin: 8px 0 12px;
+    }
+    .plate-eu {
+      background: #003399;
+      color: #ffffff;
+      font-size: 0.68rem;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 1;
+    }
+    .plate-num {
+      padding: 6px 14px;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+    }
+    .semaforo {
+      border-radius: 10px;
+      padding: 14px;
+      border: 2px solid transparent;
+      margin-bottom: 12px;
+    }
+    .s-green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+    .s-amber { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber-tx); }
+    .s-red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+    .s-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+    .p3-badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .p3-yes { background: #1d4ed8; color: #ffffff; }
+    .p3-no { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .kv { background: var(--surface-2); padding: 10px; border-radius: 8px; }
+    .kv .k { font-size: 0.75rem; color: var(--muted); }
+    .kv .v { font-size: 0.95rem; font-weight: 600; margin-top: 2px; word-break: break-word; }
+    .hidden { display: none !important; }
+    .err { color: #f87171; font-size: 0.88rem; margin-top: 8px; }
+    .bar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+      .match-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .match-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      width: 100%; text-align: left; padding: 11px 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    }
+    .match-item:hover { border-color: var(--accent); }
+    .pill { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+    .pill-green { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
+    .pill-red { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>CASTELLO DI RESCHIO — CONTROLLO TARGHE</h1>
+        <div class="sub" id="buildMeta">Ricerca mirata cifrata AES-256-GCM</div>
+      </div>
+      <div class="actions">
+        <button type="button" id="themeBtn">Tema</button>
+        <button type="button" id="logoutBtn" class="hidden">Esci</button>
+      </div>
+    </header>
+
+    <section id="loginView" class="card">
+      <div class="field">
+        <label for="userInput">Operatore</label>
+        <input type="text" id="userInput" autocomplete="username" placeholder="Es. GateHouse" />
+      </div>
+      <div class="field">
+        <label for="passInput">Password</label>
+        <input type="password" id="passInput" autocomplete="current-password" placeholder="Password operatore" />
+      </div>
+      <button type="button" id="loginBtn" class="primary">Sblocca Archivio</button>
+      <div id="loginMsg" class="err"></div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="card">
+        <div class="bar-row" style="margin-bottom: 12px;">
+          <span id="sessionInfo"></span>
+          <span>
+            <span id="netStatus"></span> · Coda log: <strong id="queueCount">0</strong>
+            <button type="button" id="syncBtn" style="padding:4px 8px;font-size:0.78rem;margin-left:6px;">Invia log</button>
+          </span>
+        </div>
+        <div class="field" style="margin-bottom: 6px;">
+          <label for="searchInput">Ricerca mirata (min. 3 caratteri: Nome, Cognome, Targa, Codice o Bollino)</label>
+          <input type="text" id="searchInput" class="search-input" placeholder="Es. Matteo, Rossi, AB123CD, Codice o Bollino..." autocomplete="off" />
+        </div>
+        <div class="bar-row">
+          <span id="searchHint">Nessun elenco esposto. Inserisci almeno 3 caratteri.</span>
+          <button type="button" id="clearBtn">Pulisci</button>
+        </div>
+      </div>
+
+      <div id="resultBox" class="card hidden"></div>
+    </section>
+  </div>
+
+  <script>
+    const BUNDLE = __ENCRYPTED_BUNDLE__;
+    const IDLE_MS = 60000;
+    const QUEUE_KEY = "reschio_audit_queue_v1";
+    const THEME_KEY = "reschio_theme_v1";
+
+    let recordsMem = [];
+    let currentUser = "";
+    let idleTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+      localStorage.setItem(THEME_KEY, t);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    $("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      applyTheme(cur === "light" ? "dark" : "light");
+    });
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function unwrapDek(userId, username, password) {
+      const entry = BUNDLE.users[userId];
+      if (!entry) throw new Error("Credenziali non valide o operatore revocato.");
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(`${username.trim().toLowerCase()}:${password}`),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      const kek = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: b64ToBytes(entry.s),
+          iterations: BUNDLE.iter || 600000,
+          hash: "SHA-256"
+        },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const dekRaw = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(entry.iv) },
+        kek,
+        b64ToBytes(entry.wk)
+      );
+      return crypto.subtle.importKey("raw", dekRaw, { name: "AES-GCM" }, false, ["decrypt"]);
+    }
+
+    async function decryptRecords(dekKey) {
+      const plainBytes = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(BUNDLE.iv) },
+        dekKey,
+        b64ToBytes(BUNDLE.ct)
+      );
+      const jsonStr = new TextDecoder().decode(plainBytes);
+      return JSON.parse(jsonStr);
+    }
+
+    async function sha256Hex16(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    }
+
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (!recordsMem.length) return;
+      idleTimer = setTimeout(() => {
+        clearSearchUI();
+      }, IDLE_MS);
+    }
+
+    function clearSearchUI() {
+      $("searchInput").value = "";
+      $("resultBox").classList.add("hidden");
+      $("resultBox").innerHTML = "";
+    }
+
+    function logoutNow() {
+      recordsMem = [];
+      currentUser = "";
+      if (idleTimer) clearTimeout(idleTimer);
+      clearSearchUI();
+      $("passInput").value = "";
+      $("appView").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+    }
+
+    $("logoutBtn").addEventListener("click", logoutNow);
+    $("clearBtn").addEventListener("click", () => {
+      clearSearchUI();
+      $("searchInput").focus();
+      resetIdleTimer();
+    });
+
+    function getQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; }
+    }
+    function setQueue(q) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+      $("queueCount").textContent = String(q.length);
+    }
+    function updateNetBadge() {
+      $("netStatus").textContent = navigator.onLine ? "Online" : "Offline";
+    }
+    window.addEventListener("online", () => { updateNetBadge(); flushQueue(); });
+    window.addEventListener("offline", updateNetBadge);
+    $("syncBtn").addEventListener("click", flushQueue);
+
+    async function flushQueue() {
+      updateNetBadge();
+      const q = getQueue();
+      setQueue(q);
+      if (!BUNDLE.audit_url || !navigator.onLine || q.length === 0) return;
+      const remaining = [];
+      for (const item of q) {
+        try {
+          const resp = await fetch(BUNDLE.audit_url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+          void resp;
+        } catch {
+          remaining.push(item);
+        }
+      }
+      setQueue(remaining);
+    }
+
+    function recordAudit(query, esito) {
+      const q = getQueue();
+      q.push({
+        ts: new Date().toISOString(),
+        operatore: currentUser,
+        query,
+        esito,
+        online: navigator.onLine
+      });
+      setQueue(q);
+      flushQueue();
+    }
+
+    function evaluateRecord(rec) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const scaduto = Boolean(rec.dd && rec.dd < todayIso);
+      if (rec.st === "revocato") {
+        return { cls: "s-red", label: "REVOCATO — ACCESSO NEGATO", bar: "SBARRA CHIUSA" };
+      }
+      if (rec.st === "sospeso" || rec.vo === 1 || scaduto) {
+        const motivo = rec.vo === 1 ? "VERIFICA OBBLIGATORIA" : (scaduto ? "VALIDITÀ SCADUTA" : "SOSPESO");
+        return { cls: "s-amber", label: `ATTENZIONE / VERIFICA (${motivo})`, bar: "ATTENDERE CONTROLLO" };
+      }
+      return { cls: "s-green", label: "AUTORIZZATO", bar: "SBARRA ALZATA" };
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderSingleRecord(r, queryNorm, backMatches) {
+      const box = $("resultBox");
+      box.classList.remove("hidden");
+      const sem = evaluateRecord(r);
+      const backBtn = backMatches && backMatches.length > 1
+        ? `<div style="margin-bottom:10px;"><button type="button" id="backMatchesBtn">← Torna ai ${backMatches.length} risultati</button></div>`
+        : "";
+      const p3Html = r.p3 === 1
+        ? `<div class="p3-badge p3-yes">PARCHEGGIO RISERVATO -3: AUTORIZZATO</div>`
+        : `<div class="p3-badge p3-no">PARCHEGGIO RISERVATO -3: NON AUTORIZZATO</div>`;
+
+      box.innerHTML = `
+        ${backBtn}
+        <div class="semaforo ${sem.cls}">
+          <div class="s-title">${esc(sem.label)} — ${esc(sem.bar)}</div>
+          <div>${esc(r.n || "Nominativo non indicato")}</div>
+        </div>
+        <div class="plate-ue">
+          <div class="plate-eu"><span>EU</span><span>I</span></div>
+          <div class="plate-num">${esc(r.t)}</div>
+        </div>
+        ${p3Html}
+        <div class="grid">
+          <div class="kv"><div class="k">Nominativo</div><div class="v">${esc(r.n || "-")}</div></div>
+          <div class="kv"><div class="k">Targa vecchia</div><div class="v">${esc(r.tv || "-")}</div></div>
+          <div class="kv"><div class="k">Ruolo / Reparto</div><div class="v">${esc([r.r, r.rep].filter(Boolean).join(" · ") || "-")}</div></div>
+          <div class="kv"><div class="k">Veicolo / Colore</div><div class="v">${esc([r.m, r.mo, r.col].filter(Boolean).join(" · ") || "-")}</div></div>
+          <div class="kv"><div class="k">Codice / Bollino</div><div class="v">${esc([r.c, r.b].filter(Boolean).join(" · ") || "-")}</div></div>
+          <div class="kv"><div class="k">Validità (Due Date)</div><div class="v">${esc(r.dd || "-")}</div></div>
+          <div class="kv" style="grid-column: 1 / -1;"><div class="k">Note di revisione</div><div class="v">${esc(r.note || "-")}</div></div>
+        </div>
+      `;
+      if (backMatches && backMatches.length > 1) {
+        $("backMatchesBtn").addEventListener("click", () => {
+          resetIdleTimer();
+          renderResult(queryNorm, backMatches, true);
+        });
+      }
+      recordAudit(`${queryNorm} -> ${r.t}`, sem.label);
+    }
+
+    function renderResult(queryNorm, matches, skipAudit) {
+      const box = $("resultBox");
+      box.classList.remove("hidden");
+
+      if (!matches.length) {
+        const esito = "ROSSO — NON CENSITO";
+        box.innerHTML = `
+          <div class="semaforo s-red">
+            <div class="s-title">${esito}</div>
+            <div>Nessuna corrispondenza per "<strong>${esc(queryNorm)}</strong>". SBARRA CHIUSA / ACCESSO NEGATO.</div>
+          </div>
+          <div class="p3-badge p3-no">PARCHEGGIO RISERVATO -3: NON AUTORIZZATO</div>
+        `;
+        if (!skipAudit) recordAudit(queryNorm, esito);
+        return;
+      }
+
+      if (matches.length === 1) {
+        renderSingleRecord(matches[0], queryNorm, null);
+        return;
+      }
+
+      const itemsHtml = matches.map((r, idx) => {
+        const sem = evaluateRecord(r);
+        const pillCls = sem.cls === "s-green" ? "pill-green" : (sem.cls === "s-amber" ? "pill-amber" : "pill-red");
+        const pillTxt = sem.cls === "s-green" ? "ATTIVO" : (sem.cls === "s-amber" ? "VERIFICA" : "REVOCATO");
+        const extra = [r.t, r.b ? `Bollino: ${r.b}` : "", r.c ? `Cod: ${r.c}` : ""].filter(Boolean).join(" · ");
+        return `
+          <button type="button" class="match-item" data-idx="${idx}">
+            <div>
+              <div style="font-weight:700;">${esc(r.n || "Nominativo non indicato")}</div>
+              <div class="sub">${esc(extra)}</div>
+            </div>
+            <span class="pill ${pillCls}">${pillTxt}</span>
+          </button>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="sub">Trovate <strong>${matches.length}</strong> corrispondenze per "<strong>${esc(queryNorm)}</strong>". Seleziona il profilo:</div>
+        <div class="match-list">${itemsHtml}</div>
+      `;
+
+      box.querySelectorAll(".match-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const idx = Number(btn.getAttribute("data-idx"));
+          renderSingleRecord(matches[idx], queryNorm, matches);
+        });
+      });
+    }
+
+    function runSearch() {
+      resetIdleTimer();
+      const raw = $("searchInput").value.trim().toUpperCase();
+      const norm = raw.replace(/[^A-Z0-9\s\-_]/g, "").trim();
+      const compactLen = norm.replace(/\s+/g, "").length;
+      if (compactLen < 3) {
+        $("resultBox").classList.add("hidden");
+        $("resultBox").innerHTML = "";
+        return;
+      }
+      const tokens = norm.split(/\s+/).filter(Boolean);
+      const matches = recordsMem.filter((r) => {
+        const t = (r.t || "").toUpperCase();
+        const tv = (r.tv || "").toUpperCase();
+        const n = (r.n || "").toUpperCase();
+        const c = (r.c || "").toUpperCase();
+        const b = (r.b || "").toUpperCase();
+        const hay = `${t} ${tv} ${n} ${c} ${b}`;
+        const hayCompact = `${t}${tv}${c}${b}`;
+        return tokens.every((tok) => hay.includes(tok) || (tok.length >= 3 && hayCompact.includes(tok)));
+      });
+      renderResult(norm, matches, false);
+    }
+
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runSearch();
+      } else {
+        resetIdleTimer();
+      }
+    });
+
+    $("loginBtn").addEventListener("click", async () => {
+      $("loginMsg").textContent = "";
+      const u = $("userInput").value.trim();
+      const p = $("passInput").value;
+      if (!u || !p) {
+        $("loginMsg").textContent = "Inserisci operatore e password.";
+        return;
+      }
+      $("loginBtn").disabled = true;
+      try {
+        const uid = await sha256Hex16(u.toLowerCase());
+        const dek = await unwrapDek(uid, u, p);
+        recordsMem = await decryptRecords(dek);
+        currentUser = u;
+        $("loginView").classList.add("hidden");
+        $("appView").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("sessionInfo").textContent = `Operatore: ${currentUser} · Record: ${BUNDLE.count || recordsMem.length}`;
+        $("buildMeta").textContent = `Aggiornato: ${BUNDLE.generated_at || "-"} · ${BUNDLE.alg || "AES-256-GCM"}`;
+        updateNetBadge();
+        setQueue(getQueue());
+        flushQueue();
+        resetIdleTimer();
+        $("searchInput").focus();
+      } catch {
+        $("loginMsg").textContent = "Accesso negato: credenziali non valide o utenza disattivata.";
+      } finally {
+        $("loginBtn").disabled = false;
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
