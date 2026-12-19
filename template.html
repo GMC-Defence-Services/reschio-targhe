@@ -8,13 +8,13 @@
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg: #0f1318;
-      --surface: #181e26;
-      --surface-2: #222a35;
-      --border: #303b4a;
-      --text: #f1f5f9;
-      --muted: #9aa7b8;
-      --accent: #d4af37;
+      --bg: #1e1e1e;
+      --surface: #262626;
+      --surface-2: #2e2e2e;
+      --border: #383838;
+      --text: #f9f9f9;
+      --muted: #b3b3b3;
+      --accent: #ee001f;
       --green-bg: #123322;
       --green-bd: #22c55e;
       --green-tx: #86efac;
@@ -32,7 +32,7 @@
       --border: #d0d7de;
       --text: #111827;
       --muted: #4b5563;
-      --accent: #9a7416;
+      --accent: #ee001f;
       --green-bg: #dcfce7;
       --green-bd: #16a34a;
       --green-tx: #14532d;
@@ -76,7 +76,7 @@
     }
     button.primary {
       background: var(--accent);
-      color: #111317;
+      color: #ffffff;
       border-color: var(--accent);
     }
     .card {
@@ -175,12 +175,16 @@
     .pill-green { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
     .pill-amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
     .pill-red { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+
+    .gmc-logo { height: 28px; width: auto; display: block; margin-bottom: 6px; }
+    .card { border-left: 4px solid var(--accent); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
+        <img src="./assets/gmc_standard_dark.png" alt="GMC Defence" class="gmc-logo">
         <h1>CASTELLO DI RESCHIO — CONTROLLO TARGHE</h1>
         <div class="sub" id="buildMeta">Ricerca mirata cifrata AES-256-GCM</div>
       </div>
