@@ -380,9 +380,13 @@ header .sub {
             <button type="button" id="syncBtn" style="padding:4px 8px;font-size:0.78rem;margin-left:6px;">Invia log</button>
           </span>
         </div>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="operatorSurname">Cognome operatore di turno (obbligatorio per attivare la ricerca)</label>
+          <input type="text" id="operatorSurname" placeholder="Es. Rossi" autocomplete="off" />
+        </div>
         <div class="field" style="margin-bottom: 6px;">
           <label for="searchInput">Ricerca mirata (min. 3 caratteri: Nome, Cognome, Targa, Codice o Bollino)</label>
-          <input type="text" id="searchInput" class="search-input" placeholder="Es. Matteo, Rossi, AB123CD, Codice o Bollino..." autocomplete="off" />
+          <input type="text" id="searchInput" class="search-input" placeholder="Inserisci prima il tuo cognome sopra..." autocomplete="off" disabled />
         </div>
         <div class="bar-row">
           <span id="searchHint">Nessun elenco esposto. Inserisci almeno 3 caratteri.</span>
@@ -536,9 +540,11 @@ header .sub {
 
     function recordAudit(query, esito) {
       const q = getQueue();
+      const cognome = ($("operatorSurname")?.value || "").trim().toUpperCase();
+      const opLabel = cognome ? `${currentUser} — ${cognome}` : currentUser;
       q.push({
         ts: new Date().toISOString(),
-        operatore: currentUser,
+        operatore: opLabel,
         query,
         esito,
         online: navigator.onLine
@@ -718,7 +724,26 @@ header .sub {
         setQueue(getQueue());
         flushQueue();
         resetIdleTimer();
-        $("searchInput").focus();
+        const surEl = $("operatorSurname");
+        const srcEl = $("searchInput");
+        const syncSurnameGate = () => {
+          const ok = surEl.value.trim().length >= 2;
+          srcEl.disabled = !ok;
+          srcEl.placeholder = ok
+            ? "Es. Matteo, Rossi, AB123CD, Codice o Bollino..."
+            : "Inserisci prima il tuo cognome sopra...";
+          if (!ok) {
+            srcEl.value = "";
+            const rb = $("resultBox");
+            if (rb) rb.classList.add("hidden");
+          }
+        };
+        if (!surEl.dataset.bound) {
+          surEl.addEventListener("input", syncSurnameGate);
+          surEl.dataset.bound = "1";
+        }
+        syncSurnameGate();
+        surEl.focus();
       } catch {
         $("loginMsg").textContent = "Accesso negato: credenziali non valide o utenza disattivata.";
       } finally {
