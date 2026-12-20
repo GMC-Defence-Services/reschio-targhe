@@ -176,19 +176,26 @@
     .pill-amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
     .pill-red { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
 
-    .gmc-logo { height: 28px; width: auto; display: block; margin-bottom: 6px; }
+    .gmc-logo { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0; }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .back-link { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid #3a3a3a; color: var(--tx, #f9f9f9); padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .back-link:hover { border-color: var(--accent); }
+    #loginBtn.primary { width: 100%; }
     .card { border-left: 4px solid var(--accent); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <img src="./assets/gmc_standard_dark.png" alt="GMC Defence" class="gmc-logo">
-        <h1>CASTELLO DI RESCHIO — CONTROLLO TARGHE</h1>
-        <div class="sub" id="buildMeta">Ricerca mirata cifrata AES-256-GCM</div>
+      <div class="brand-row">
+        <img src="./assets/gmc_crest_light.png" alt="GMC Defence" class="gmc-logo">
+        <div>
+          <h1>RESCHIO TARGHE</h1>
+          <div class="sub" id="buildMeta">GMC Defence · Ricerca mirata AES-256-GCM</div>
+        </div>
       </div>
-      <div class="actions">
+      <div class="actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <a href="https://gmc-defence-services.github.io/reschio-hub/" class="back-link">← Reschio Hub</a>
         <button type="button" id="themeBtn">Tema</button>
         <button type="button" id="logoutBtn" class="hidden">Esci</button>
       </div>
