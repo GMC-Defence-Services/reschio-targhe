@@ -182,13 +182,54 @@
     .back-link:hover { border-color: var(--accent); }
     #loginBtn.primary { width: 100%; }
     .card { border-left: 4px solid var(--accent); }
+
+    /* === Allineamento estetico completo a Reschio Hub / Reschio Allarmi === */
+    body {
+      background: #1e1e1e !important;
+      color: #f9f9f9 !important;
+      min-height: 100vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    header {
+      background: #262626 !important;
+      border-bottom: 1px solid #383838 !important;
+      padding: 14px 18px !important;
+      margin: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .gmc-logo {
+      height: 28px !important;
+      width: auto !important;
+      border-radius: 0 !important;
+      object-fit: contain !important;
+    }
+    main.wrap {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 560px;
+      margin: 28px auto !important;
+      padding: 0 18px !important;
+      box-sizing: border-box !important;
+    }
+    #loginBtn.primary {
+      width: 100% !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.4px !important;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <header>
       <div class="brand-row">
-        <img src="./assets/gmc_crest_light.png" alt="GMC Defence" class="gmc-logo">
+        <img src="./assets/gmc_standard_dark.png" alt="GMC Defence" class="gmc-logo">
         <div>
           <h1>RESCHIO TARGHE</h1>
           <div class="sub" id="buildMeta">GMC Defence · Ricerca mirata AES-256-GCM</div>
@@ -196,10 +237,10 @@
       </div>
       <div class="actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <a href="https://gmc-defence-services.github.io/reschio-hub/" class="back-link">← Reschio Hub</a>
-        <button type="button" id="themeBtn">Tema</button>
         <button type="button" id="logoutBtn" class="hidden">Esci</button>
       </div>
-    </header>
+  </header>
+  <main class="wrap">
 
     <section id="loginView" class="card">
       <div class="field">
@@ -254,10 +295,7 @@
       localStorage.setItem(THEME_KEY, t);
     }
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-    $("themeBtn").addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-      applyTheme(cur === "light" ? "dark" : "light");
-    });
+    applyTheme("dark");
 
     function b64ToBytes(b64) {
       const bin = atob(b64);
